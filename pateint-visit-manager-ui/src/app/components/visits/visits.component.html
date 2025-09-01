@@ -1,0 +1,420 @@
+<div class="visits-container">
+  <header class="page-header">
+    <h1>Visit Management</h1>
+    <button class="btn btn-secondary" (click)="goBack()">Back to Dashboard</button>
+  </header>
+
+  <div class="content">
+    <!-- Status Messages -->
+    @if (errorMessage || successMessage) {
+      <div class="status-container">
+        @if (errorMessage) {
+          <div class="error-message">
+            {{ errorMessage }}
+            <button class="close-btn" (click)="clearMessages()">×</button>
+          </div>
+        }
+        @if (successMessage) {
+          <div class="success-message">
+            {{ successMessage }}
+            <button class="close-btn" (click)="clearMessages()">×</button>
+          </div>
+        }
+      </div>
+    }
+
+    <!-- Search Visits -->
+    <div class="form-section">
+      <h2>Search Visits</h2>
+      <form [formGroup]="searchForm" (ngSubmit)="searchVisits()">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="searchPatientName">Patient Name:</label>
+            <input 
+              type="text" 
+              id="searchPatientName" 
+              formControlName="patientName"
+              class="form-control"
+              placeholder="Patient name">
+          </div>
+          
+          <div class="form-group">
+            <label for="searchDoctorName">Doctor Name:</label>
+            <input 
+              type="text" 
+              id="searchDoctorName" 
+              formControlName="doctorName"
+              class="form-control"
+              placeholder="Doctor name">
+          </div>
+          
+          <div class="form-group">
+            <label for="searchDate">Date:</label>
+            <input 
+              type="date" 
+              id="searchDate" 
+              formControlName="date"
+              class="form-control">
+          </div>
+          
+          <div class="form-group">
+            <label for="searchType">Visit Type:</label>
+            <select 
+              id="searchType" 
+              formControlName="type"
+              class="form-control">
+              <option value="">All Types</option>
+              @for (type of visitTypes; track type) {
+                <option [value]="type">{{ type }}</option>
+              }
+            </select>
+          </div>
+        </div>
+        
+        <div class="form-actions">
+          <button 
+            type="submit" 
+            class="btn btn-primary" 
+            [disabled]="isLoading">
+            @if (isLoading) {
+              <span>Searching...</span>
+            } @else {
+              <span>Search Visits</span>
+            }
+          </button>
+          <button 
+            type="button" 
+            class="btn btn-secondary" 
+            (click)="clearSearch()">
+            Clear Search
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Visits List -->
+    <div class="list-section">
+      <h2>Visits List</h2>
+      
+      @if (isLoading) {
+        <div class="loading">
+          Loading visits...
+        </div>
+      }
+      
+      @if (!isLoading && visits.length > 0) {
+        <div class="visits-grid">
+          @for (visit of visits; track visit.id) {
+            <div class="visit-card">
+              <div class="visit-info">
+                <h3>{{ visit.patientName || getPatientName(visit.patientId) }}</h3>
+                <p><strong>Doctor:</strong> {{ visit.doctorName || getDoctorName(visit.doctorId) }}</p>
+                <p><strong>Date:</strong> {{ formatDateTime(visit.visitDate) }}</p>
+                <p><strong>Type:</strong> {{ visit.visitType }}</p>
+                <p><strong>Duration:</strong> {{ visit.durationMinutes }} minutes</p>
+                <p><strong>Fee:</strong> ${{ visit.fee }}</p>
+                @if (visit.notes) {
+                  <p><strong>Notes:</strong> {{ visit.notes }}</p>
+                }
+              </div>
+            </div>
+          }
+        </div>
+      }
+      
+      @if (!isLoading && visits.length === 0) {
+        <div class="no-data">
+          No visits found.
+        </div>
+      }
+    </div>
+
+    <!-- Create New Visit -->
+    <div class="form-section">
+      <h2>Create New Visit</h2>
+      <form [formGroup]="createVisitForm" (ngSubmit)="createVisit()">
+        <div class="form-subsection">
+          <h3>Patient Information</h3>
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="patientId">Patient:</label>
+              <select 
+                id="patientId" 
+                formControlName="patientId"
+                class="form-control"
+                [class.is-invalid]="createVisitForm.get('patientId')?.invalid && createVisitForm.get('patientId')?.touched">
+                <option value="">Select Patient</option>
+                @for (patient of patients; track patient.id) {
+                  <option [value]="patient.id">
+                    {{ patient.firstName }} {{ patient.lastName }}
+                  </option>
+                }
+              </select>
+              @if (createVisitForm.get('patientId')?.invalid && createVisitForm.get('patientId')?.touched) {
+                <div class="validation-error">
+                  Please select a patient
+                </div>
+              }
+            </div>
+          </div>
+        </div>
+        
+        <div class="form-subsection">
+          <h3>Doctor Information</h3>
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="doctorId">Doctor:</label>
+              <select 
+                id="doctorId" 
+                formControlName="doctorId"
+                class="form-control"
+                [class.is-invalid]="createVisitForm.get('doctorId')?.invalid && createVisitForm.get('doctorId')?.touched">
+                <option value="">Select Doctor</option>
+                @for (doctor of doctors; track doctor.id) {
+                  <option [value]="doctor.id">
+                    {{ doctor.firstName }} {{ doctor.lastName }} 
+                    @if (doctor.specialty) {
+                      <span>({{ doctor.specialty }})</span>
+                    }
+                  </option>
+                }
+              </select>
+              @if (createVisitForm.get('doctorId')?.invalid && createVisitForm.get('doctorId')?.touched) {
+                <div class="validation-error">
+                  Please select a doctor
+                </div>
+              }
+            </div>
+          </div>
+        </div>
+        
+        <div class="form-subsection">
+          <h3>Visit Details</h3>
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="visitDate">Date & Time:</label>
+              <input 
+                type="datetime-local" 
+                id="visitDate" 
+                formControlName="visitDate"
+                class="form-control"
+                [class.is-invalid]="createVisitForm.get('visitDate')?.invalid && createVisitForm.get('visitDate')?.touched">
+              @if (createVisitForm.get('visitDate')?.invalid && createVisitForm.get('visitDate')?.touched) {
+                <div class="validation-error">
+                  Please select visit date and time
+                </div>
+              }
+            </div>
+            
+            <div class="form-group">
+              <label for="visitType">Visit Type:</label>
+              <select 
+                id="visitType" 
+                formControlName="visitType"
+                class="form-control"
+                [class.is-invalid]="createVisitForm.get('visitType')?.invalid && createVisitForm.get('visitType')?.touched">
+                <option value="">Select Visit Type</option>
+                @for (type of visitTypes; track type) {
+                  <option [value]="type">{{ type }}</option>
+                }
+              </select>
+              @if (createVisitForm.get('visitType')?.invalid && createVisitForm.get('visitType')?.touched) {
+                <div class="validation-error">
+                  Please select visit type
+                </div>
+              }
+            </div>
+            
+            <div class="form-group">
+              <label for="durationMinutes">Duration (minutes):</label>
+              <input 
+                type="number" 
+                id="durationMinutes" 
+                formControlName="durationMinutes"
+                min="1" 
+                max="480" 
+                class="form-control"
+                [class.is-invalid]="createVisitForm.get('durationMinutes')?.invalid && createVisitForm.get('durationMinutes')?.touched">
+              @if (createVisitForm.get('durationMinutes')?.invalid && createVisitForm.get('durationMinutes')?.touched) {
+                <div class="validation-error">
+                  Please enter a valid duration (1-480 minutes)
+                </div>
+              }
+            </div>
+            
+            <div class="form-group">
+              <label for="notes">Notes:</label>
+              <textarea 
+                id="notes" 
+                formControlName="notes"
+                class="form-control"
+                rows="3"
+                placeholder="Additional notes..."></textarea>
+            </div>
+          </div>
+        </div>
+        
+        <button 
+          type="submit" 
+          class="btn btn-success" 
+          [disabled]="isLoading || createVisitForm.invalid">
+          @if (isLoading) {
+            <span>Creating...</span>
+          } @else {
+            <span>Create Visit</span>
+          }
+        </button>
+      </form>
+    </div>
+
+    <!-- Update Visit -->
+    <div class="form-section">
+      <h2>Update Visit</h2>
+      <form [formGroup]="findVisitForm" (ngSubmit)="findVisit()">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="searchPatientName">Patient Full Name:</label>
+            <input 
+              type="text" 
+              id="searchPatientName" 
+              formControlName="searchPatientName"
+              class="form-control"
+              [class.is-invalid]="findVisitForm.get('searchPatientName')?.invalid && findVisitForm.get('searchPatientName')?.touched"
+              placeholder="Patient Full Name">
+            @if (findVisitForm.get('searchPatientName')?.invalid && findVisitForm.get('searchPatientName')?.touched) {
+              <div class="validation-error">
+                Patient name is required
+              </div>
+            }
+          </div>
+        </div>
+        
+        <button 
+          type="submit" 
+          class="btn btn-secondary" 
+          [disabled]="isLoading || findVisitForm.invalid">
+          @if (isLoading) {
+            <span>Finding...</span>
+          } @else {
+            <span>Find Visit</span>
+          }
+        </button>
+      </form>
+
+      @if (updateVisit) {
+        <div class="update-details">
+          <h3>Update Visit Details</h3>
+          <form [formGroup]="updateVisitForm" (ngSubmit)="updateVisitDetails()">
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="updateVisitDate">Date & Time:</label>
+                <input 
+                  type="datetime-local" 
+                  id="updateVisitDate" 
+                  formControlName="visitDate"
+                  class="form-control"
+                  [class.is-invalid]="updateVisitForm.get('visitDate')?.invalid && updateVisitForm.get('visitDate')?.touched">
+                @if (updateVisitForm.get('visitDate')?.invalid && updateVisitForm.get('visitDate')?.touched) {
+                  <div class="validation-error">
+                    Please select visit date and time
+                  </div>
+                }
+              </div>
+              
+              <div class="form-group">
+                <label for="updateVisitType">Visit Type:</label>
+                <select 
+                  id="updateVisitType" 
+                  formControlName="visitType"
+                  class="form-control"
+                  [class.is-invalid]="updateVisitForm.get('visitType')?.invalid && updateVisitForm.get('visitType')?.touched">
+                  <option value="">Select Visit Type</option>
+                  @for (type of visitTypes; track type) {
+                    <option [value]="type">{{ type }}</option>
+                  }
+                </select>
+                @if (updateVisitForm.get('visitType')?.invalid && updateVisitForm.get('visitType')?.touched) {
+                  <div class="validation-error">
+                    Please select visit type
+                  </div>
+                }
+              </div>
+              
+              <div class="form-group">
+                <label for="updateDurationMinutes">Duration (minutes):</label>
+                <input 
+                  type="number" 
+                  id="updateDurationMinutes" 
+                  formControlName="durationMinutes"
+                  min="1" 
+                  max="480" 
+                  class="form-control"
+                  [class.is-invalid]="updateVisitForm.get('durationMinutes')?.invalid && updateVisitForm.get('durationMinutes')?.touched">
+                @if (updateVisitForm.get('durationMinutes')?.invalid && updateVisitForm.get('durationMinutes')?.touched) {
+                  <div class="validation-error">
+                    Please enter a valid duration (1-480 minutes)
+                  </div>
+                }
+              </div>
+              
+              <div class="form-group">
+                <label for="updateNotes">Notes:</label>
+                <textarea 
+                  id="updateNotes" 
+                  formControlName="notes"
+                  class="form-control"
+                  rows="3"></textarea>
+              </div>
+            </div>
+            
+            <button 
+              type="submit" 
+              class="btn btn-warning" 
+              [disabled]="isLoading || updateVisitForm.invalid">
+              @if (isLoading) {
+                <span>Updating...</span>
+              } @else {
+                <span>Update Visit</span>
+              }
+            </button>
+          </form>
+        </div>
+      }
+    </div>
+
+    <!-- Delete Visit -->
+    <div class="form-section">
+      <h2>Delete Visit</h2>
+      <form [formGroup]="deleteVisitForm" (ngSubmit)="deleteVisit()">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="deletePatientName">Patient Full Name:</label>
+            <input 
+              type="text" 
+              id="deletePatientName" 
+              formControlName="deletePatientName"
+              class="form-control"
+              [class.is-invalid]="deleteVisitForm.get('deletePatientName')?.invalid && deleteVisitForm.get('deletePatientName')?.touched"
+              placeholder="Patient Full Name">
+            @if (deleteVisitForm.get('deletePatientName')?.invalid && deleteVisitForm.get('deletePatientName')?.touched) {
+              <div class="validation-error">
+                Patient name is required
+              </div>
+            }
+          </div>
+        </div>
+        
+        <button 
+          type="submit" 
+          class="btn btn-danger" 
+          [disabled]="isLoading || deleteVisitForm.invalid">
+          @if (isLoading) {
+            <span>Deleting...</span>
+          } @else {
+            <span>Delete Visit</span>
+          }
+        </button>
+      </form>
+    </div>
+  </div>
+</div>

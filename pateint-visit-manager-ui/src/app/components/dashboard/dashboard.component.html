@@ -1,0 +1,37 @@
+<div class="dashboard-container">
+  <header class="dashboard-header">
+    <h1>Patient Visit Manager</h1>
+    <div class="user-info">
+      <span>Welcome, {{ username }}</span>
+      <button class="btn btn-logout" (click)="logout()">Logout</button>
+    </div>
+  </header>
+
+  <main class="dashboard-main">
+    <div class="dashboard-grid">
+      <div class="dashboard-card" (click)="navigateToPatients()">
+        <h3>Patients</h3>
+        <p>Manage patient information</p>
+        <div class="card-icon">P</div>
+      </div>
+
+      <div class="dashboard-card" (click)="navigateToDoctors()">
+        <h3>Doctors</h3>
+        <p>Manage doctor information</p>
+        <div class="card-icon">D</div>
+      </div>
+
+      <div class="dashboard-card" (click)="navigateToVisits()">
+        <h3>Visits</h3>
+        <p>Schedule and manage visits</p>
+        <div class="card-icon">V</div>
+      </div>
+
+      <div class="dashboard-card" (click)="navigateToActivity()">
+        <h3>Activity Logs</h3>
+        <p>View system activity</p>
+        <div class="card-icon">A</div>
+      </div>
+    </div>
+  </main>
+</div>

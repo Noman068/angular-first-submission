@@ -1,0 +1,176 @@
+<div class="signup-container">
+  <div class="signup-card">
+    <h2>Patient Visit Manager</h2>
+    
+    <!-- Signup Form -->
+    <form [formGroup]="signupForm" (ngSubmit)="onSignup()">
+      <h3>Create Account</h3>
+      
+      <div class="form-row">
+        <div class="form-group">
+          <label for="firstName">First Name:</label>
+          <input 
+            type="text" 
+            id="firstName" 
+            formControlName="firstName"
+            class="form-control"
+            [class.is-invalid]="signupForm.get('firstName')?.invalid && signupForm.get('firstName')?.touched"
+            placeholder="Enter first name"
+            appInputDirective>
+          @if (signupForm.get('firstName')?.invalid && signupForm.get('firstName')?.touched) {
+            <div class="validation-error">
+              First name is required
+            </div>
+          }
+        </div>
+        
+        <div class="form-group">
+          <label for="lastName">Last Name:</label>
+          <input 
+            type="text" 
+            id="lastName" 
+            formControlName="lastName"
+            class="form-control"
+            [class.is-invalid]="signupForm.get('lastName')?.invalid && signupForm.get('lastName')?.touched"
+            placeholder="Enter last name"
+            appInputDirective>
+          @if (signupForm.get('lastName')?.invalid && signupForm.get('lastName')?.touched) {
+            <div class="validation-error">
+              Last name is required
+            </div>
+          }
+        </div>
+      </div>
+      
+      <div class="form-group">
+        <label for="username">Username:</label>
+        <input 
+          type="text" 
+          id="username" 
+          formControlName="username"
+          class="form-control"
+          [class.is-invalid]="signupForm.get('username')?.invalid && signupForm.get('username')?.touched"
+          placeholder="Enter username"
+          appInputDirective>
+        @if (signupForm.get('username')?.invalid && signupForm.get('username')?.touched) {
+          <div class="validation-error">
+            @if (signupForm.get('username')?.errors?.['required']) {
+              Username is required
+            } @else if (signupForm.get('username')?.errors?.['minlength']) {
+              Username must be at least 3 characters
+            }
+          </div>
+        }
+      </div>
+      
+      <div class="form-group">
+        <label for="email">Email:</label>
+        <input 
+          type="email" 
+          id="email" 
+          formControlName="email"
+          class="form-control"
+          [class.is-invalid]="signupForm.get('email')?.invalid && signupForm.get('email')?.touched"
+          placeholder="Enter email address">
+        @if (signupForm.get('email')?.invalid && signupForm.get('email')?.touched) {
+          <div class="validation-error">
+            @if (signupForm.get('email')?.errors?.['required']) {
+              Email is required
+            } @else if (signupForm.get('email')?.errors?.['email']) {
+              Please enter a valid email address
+            }
+          </div>
+        }
+      </div>
+      
+      <div class="form-group">
+        <label for="role">Role:</label>
+        <select 
+          id="role" 
+          formControlName="role"
+          class="form-control">
+          <option value="">Select Role</option>
+          <option value="Doctor">Doctor</option>
+          <option value="Patient">Patient</option>
+          <option value="Receptionist">Receptionist</option>
+        </select>
+        @if (signupForm.get('role')?.invalid && signupForm.get('role')?.touched) {
+          <div class="validation-error">
+            Please select a role
+          </div>
+        }
+      </div>
+      
+      <div class="form-row">
+        <div class="form-group">
+          <label for="password">Password:</label>
+          <input 
+            type="password" 
+            id="password" 
+            formControlName="password"
+            class="form-control"
+            [class.is-invalid]="signupForm.get('password')?.invalid && signupForm.get('password')?.touched"
+            placeholder="Enter password">
+          @if (signupForm.get('password')?.invalid && signupForm.get('password')?.touched) {
+            <div class="validation-error">
+              @if (signupForm.get('password')?.errors?.['required']) {
+                Password is required
+              } @else if (signupForm.get('password')?.errors?.['minlength']) {
+                Password must be at least 6 characters
+              }
+            </div>
+          }
+        </div>
+        
+        <div class="form-group">
+          <label for="confirmPassword">Confirm Password:</label>
+          <input 
+            type="password" 
+            id="confirmPassword" 
+            formControlName="confirmPassword"
+            class="form-control"
+            [class.is-invalid]="signupForm.get('confirmPassword')?.invalid && signupForm.get('confirmPassword')?.touched"
+            placeholder="Confirm password">
+          @if (signupForm.get('confirmPassword')?.invalid && signupForm.get('confirmPassword')?.touched) {
+            <div class="validation-error">
+              @if (signupForm.get('confirmPassword')?.errors?.['required']) {
+                Please confirm your password
+              } @else if (signupForm.errors?.['passwordMismatch']) {
+                Passwords do not match
+              }
+            </div>
+          }
+        </div>
+      </div>
+      
+      @if (errorMessage) {
+        <div class="error-message">
+          {{ errorMessage }}
+          <button class="close-btn" (click)="clearMessages()">×</button>
+        </div>
+      }
+      
+      @if (successMessage) {
+        <div class="success-message">
+          {{ successMessage }}
+          <button class="close-btn" (click)="clearMessages()">×</button>
+        </div>
+      }
+      
+      <button 
+        type="submit" 
+        class="btn btn-primary" 
+        [disabled]="isLoading || signupForm.invalid">
+        @if (isLoading) {
+          <span>Creating Account...</span>
+        } @else {
+          <span>Create Account</span>
+        }
+      </button>
+      
+      <div class="form-footer">
+        <p>Already have an account? <button type="button" class="btn-link" (click)="goToLogin()">Login here</button></p>
+      </div>
+    </form>
+  </div>
+</div>

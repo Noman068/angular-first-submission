@@ -1,0 +1,132 @@
+<div class="patients-container">
+  <header class="page-header">
+    <h1>Patients Management</h1>
+    <button class="btn btn-secondary" (click)="goBack()">Back to Dashboard</button>
+  </header>
+
+  <div class="content">
+    <!-- Add Patient Form -->
+    <div class="form-section">
+      <h2>Add New Patient</h2>
+      <form [formGroup]="patientForm" (ngSubmit)="addPatient()">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="firstName">First Name:</label>
+            <input 
+              type="text" 
+              id="firstName" 
+              formControlName="firstName"
+              class="form-control"
+              [class.is-invalid]="patientForm.get('firstName')?.invalid && patientForm.get('firstName')?.touched"
+              appInputDirective>
+            @if (patientForm.get('firstName')?.invalid && patientForm.get('firstName')?.touched) {
+              <div class="validation-error">
+                First name is required
+              </div>
+            }
+          </div>
+          
+          <div class="form-group">
+            <label for="lastName">Last Name:</label>
+            <input 
+              type="text" 
+              id="lastName" 
+              formControlName="lastName"
+              class="form-control"
+              [class.is-invalid]="patientForm.get('lastName')?.invalid && patientForm.get('lastName')?.touched"
+              appInputDirective>
+            @if (patientForm.get('lastName')?.invalid && patientForm.get('lastName')?.touched) {
+              <div class="validation-error">
+                Last name is required
+              </div>
+            }
+          </div>
+        </div>
+        
+        <div class="form-row">
+          <div class="form-group">
+            <label for="phone">Phone:</label>
+            <input 
+              type="tel" 
+              id="phone" 
+              formControlName="phone"
+              class="form-control">
+          </div>
+          
+          <div class="form-group">
+            <label for="email">Email:</label>
+            <input 
+              type="email" 
+              id="email" 
+              formControlName="email"
+              class="form-control"
+              [class.is-invalid]="patientForm.get('email')?.invalid && patientForm.get('email')?.touched">
+            @if (patientForm.get('email')?.invalid && patientForm.get('email')?.touched) {
+              <div class="validation-error">
+                Please enter a valid email address
+              </div>
+            }
+          </div>
+        </div>
+        
+        <button 
+          type="submit" 
+          class="btn btn-primary" 
+          [disabled]="isLoading || patientForm.invalid">
+          @if (isLoading) {
+            <span>Adding...</span>
+          } @else {
+            <span>Add Patient</span>
+          }
+        </button>
+      </form>
+    </div>
+
+    <!-- Error Message -->
+    @if (errorMessage) {
+      <div class="error-message">
+        {{ errorMessage }}
+      </div>
+    }
+
+    <!-- Patients List -->
+    <div class="list-section">
+      <h2>Patients List</h2>
+      
+      @if (isLoading) {
+        <div class="loading">
+          Loading patients...
+        </div>
+      }
+      
+      @if (!isLoading && patients.length > 0) {
+        <div class="patients-grid">
+          @for (patient of patients; track patient.id) {
+            <div class="patient-card">
+              <div class="patient-info">
+                <h3>{{ patient.firstName }} {{ patient.lastName }}</h3>
+                @if (patient.phone) {
+                  <p>Phone: {{ patient.phone }}</p>
+                }
+                @if (patient.email) {
+                  <p>Email: {{ patient.email }}</p>
+                }
+              </div>
+              <div class="patient-actions">
+                <button class="btn btn-danger" (click)="deletePatient(patient.id)">
+                  Delete
+                </button>
+              </div>
+            </div>
+          }
+        </div>
+      }
+      
+      @if (!isLoading && patients.length === 0) {
+        <div class="no-data">
+          No patients found.
+        </div>
+      }
+    </div>
+  </div>
+</div>

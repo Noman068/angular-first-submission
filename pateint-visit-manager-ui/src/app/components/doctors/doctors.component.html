@@ -1,0 +1,271 @@
+<div class="doctors-container">
+  <header class="page-header">
+    <h1>Doctor Management</h1>
+    <button class="btn btn-secondary" (click)="goBack()">Back to Dashboard</button>
+  </header>
+
+  <div class="content">
+    <!-- Status Messages -->
+    @if (errorMessage || successMessage) {
+      <div class="status-container">
+        @if (errorMessage) {
+          <div class="error-message">
+            {{ errorMessage }}
+            <button class="close-btn" (click)="clearMessages()">×</button>
+          </div>
+        }
+        @if (successMessage) {
+          <div class="success-message">
+            {{ successMessage }}
+            <button class="close-btn" (click)="clearMessages()">×</button>
+          </div>
+        }
+      </div>
+    }
+
+    <!-- Doctor Operations -->
+    <div class="form-section">
+      <h2>Doctor Operations</h2>
+      <div class="form-grid">
+        <button class="btn btn-primary" (click)="loadDoctors()" [disabled]="isLoading">
+          @if (isLoading) {
+            <span>Loading...</span>
+          } @else {
+            <span>Load Doctors</span>
+          }
+        </button>
+        <button class="btn btn-secondary" (click)="goBack()">Back to Home</button>
+      </div>
+    </div>
+
+    <!-- Doctor List -->
+    <div class="list-section">
+      <h2>Doctor List</h2>
+      
+      @if (isLoading) {
+        <div class="loading">
+          Loading doctors...
+        </div>
+      }
+      
+      @if (!isLoading && doctors.length > 0) {
+        <div class="doctors-grid">
+          @for (doctor of doctors; track doctor.id) {
+            <div class="doctor-card">
+              <div class="doctor-info">
+                <h3>{{ doctor.firstName }} {{ doctor.lastName }}</h3>
+                @if (doctor.specialty) {
+                  <p>Specialty: {{ doctor.specialty }}</p>
+                }
+              </div>
+            </div>
+          }
+        </div>
+      }
+      
+      @if (!isLoading && doctors.length === 0) {
+        <div class="no-data">
+          No doctors found.
+        </div>
+      }
+    </div>
+
+    <!-- Add New Doctor -->
+    <div class="form-section">
+      <h2>Add New Doctor</h2>
+      <form [formGroup]="addDoctorForm" (ngSubmit)="addDoctor()">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="firstName">First Name:</label>
+            <input 
+              type="text" 
+              id="firstName" 
+              formControlName="firstName"
+              class="form-control"
+              [class.is-invalid]="addDoctorForm.get('firstName')?.invalid && addDoctorForm.get('firstName')?.touched"
+              placeholder="First Name"
+              appInputDirective>
+            @if (addDoctorForm.get('firstName')?.invalid && addDoctorForm.get('firstName')?.touched) {
+              <div class="validation-error">
+                First name is required
+              </div>
+            }
+          </div>
+          
+          <div class="form-group">
+            <label for="lastName">Last Name:</label>
+            <input 
+              type="text" 
+              id="lastName" 
+              formControlName="lastName"
+              class="form-control"
+              [class.is-invalid]="addDoctorForm.get('lastName')?.invalid && addDoctorForm.get('lastName')?.touched"
+              placeholder="Last Name"
+              appInputDirective>
+            @if (addDoctorForm.get('lastName')?.invalid && addDoctorForm.get('lastName')?.touched) {
+              <div class="validation-error">
+                Last name is required
+              </div>
+            }
+          </div>
+          
+          <div class="form-group">
+            <label for="specialty">Specialty:</label>
+            <input 
+              type="text" 
+              id="specialty" 
+              formControlName="specialty"
+              class="form-control"
+              placeholder="Specialty"
+              appInputDirective>
+          </div>
+        </div>
+        
+        <button 
+          type="submit" 
+          class="btn btn-success" 
+          [disabled]="isLoading || addDoctorForm.invalid">
+          @if (isLoading) {
+            <span>Adding...</span>
+          } @else {
+            <span>Add Doctor</span>
+          }
+        </button>
+      </form>
+    </div>
+
+    <!-- Update Doctor -->
+    <div class="form-section">
+      <h2>Update Doctor</h2>
+      <form [formGroup]="findDoctorForm" (ngSubmit)="findDoctor()">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="searchDoctorName">Doctor Full Name:</label>
+            <input 
+              type="text" 
+              id="searchDoctorName" 
+              formControlName="searchDoctorName"
+              class="form-control"
+              [class.is-invalid]="findDoctorForm.get('searchDoctorName')?.invalid && findDoctorForm.get('searchDoctorName')?.touched"
+              placeholder="Doctor Full Name"
+              appInputDirective>
+            @if (findDoctorForm.get('searchDoctorName')?.invalid && findDoctorForm.get('searchDoctorName')?.touched) {
+              <div class="validation-error">
+                Doctor name is required
+              </div>
+            }
+          </div>
+        </div>
+        
+        <button 
+          type="submit" 
+          class="btn btn-secondary" 
+          [disabled]="isLoading || findDoctorForm.invalid">
+          @if (isLoading) {
+            <span>Finding...</span>
+          } @else {
+            <span>Find Doctor</span>
+          }
+        </button>
+      </form>
+
+      @if (updateDoctor) {
+        <div class="update-details">
+          <h3>Update Doctor Details</h3>
+          <form [formGroup]="updateDoctorForm" (ngSubmit)="updateDoctorDetails()">
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="updateFirstName">First Name:</label>
+                <input 
+                  type="text" 
+                  id="updateFirstName" 
+                  formControlName="firstName"
+                  class="form-control"
+                  [class.is-invalid]="updateDoctorForm.get('firstName')?.invalid && updateDoctorForm.get('firstName')?.touched"
+                  appInputDirective>
+                @if (updateDoctorForm.get('firstName')?.invalid && updateDoctorForm.get('firstName')?.touched) {
+                  <div class="validation-error">
+                    First name is required
+                  </div>
+                }
+              </div>
+              
+              <div class="form-group">
+                <label for="updateLastName">Last Name:</label>
+                <input 
+                  type="text" 
+                  id="updateLastName" 
+                  formControlName="lastName"
+                  class="form-control"
+                  [class.is-invalid]="updateDoctorForm.get('lastName')?.invalid && updateDoctorForm.get('lastName')?.touched"
+                  appInputDirective>
+                @if (updateDoctorForm.get('lastName')?.invalid && updateDoctorForm.get('lastName')?.touched) {
+                  <div class="validation-error">
+                    Last name is required
+                  </div>
+                }
+              </div>
+              
+              <div class="form-group">
+                <label for="updateSpecialty">Specialty:</label>
+                <input 
+                  type="text" 
+                  id="updateSpecialty" 
+                  formControlName="specialty"
+                  class="form-control"
+                  appInputDirective>
+              </div>
+            </div>
+            
+            <button 
+              type="submit" 
+              class="btn btn-warning" 
+              [disabled]="isLoading || updateDoctorForm.invalid">
+              @if (isLoading) {
+                <span>Updating...</span>
+              } @else {
+                <span>Update Doctor</span>
+              }
+            </button>
+          </form>
+        </div>
+      }
+    </div>
+
+    <!-- Delete Doctor -->
+    <div class="form-section">
+      <h2>Delete Doctor</h2>
+      <form [formGroup]="deleteDoctorForm" (ngSubmit)="deleteDoctor()">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="deleteDoctorName">Doctor Full Name:</label>
+            <input 
+              type="text" 
+              id="deleteDoctorName" 
+              formControlName="deleteDoctorName"
+              class="form-control"
+              [class.is-invalid]="deleteDoctorForm.get('deleteDoctorName')?.invalid && deleteDoctorForm.get('deleteDoctorName')?.touched"
+              placeholder="Doctor Full Name"
+              appInputDirective>
+            @if (deleteDoctorForm.get('deleteDoctorName')?.invalid && deleteDoctorForm.get('deleteDoctorName')?.touched) {
+              <div class="validation-error">
+                Doctor name is required
+              </div>
+            }
+          </div>
+        </div>
+        
+        <button 
+          type="submit" 
+          class="btn btn-danger" 
+          [disabled]="isLoading || deleteDoctorForm.invalid">
+          @if (isLoading) {
+            <span>Deleting...</span>
+          } @else {
+            <span>Delete Doctor</span>
+          }
+        </button>
+      </form>
+    </div>
+  </div>
+</div>

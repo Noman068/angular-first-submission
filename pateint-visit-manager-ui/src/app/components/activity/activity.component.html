@@ -1,0 +1,104 @@
+<div class="activity-container">
+  <header class="page-header">
+    <h1>Activity Logs</h1>
+    <button class="btn btn-secondary" (click)="goBack()">Back to Dashboard</button>
+  </header>
+
+  <div class="content">
+    <!-- Status Messages -->
+    @if (errorMessage) {
+      <div class="status-container">
+        <div class="error-message">
+          {{ errorMessage }}
+        </div>
+      </div>
+    }
+
+    <!-- Access Denied Message -->
+    @if (!hasPermission && !isLoading) {
+      <div class="access-denied">
+        <div class="error-message">
+          Access Denied - Admin privileges required to view Activity Log
+        </div>
+      </div>
+    }
+
+    <!-- Activity Operations -->
+    @if (hasPermission) {
+      <div class="form-section">
+        <h2>Activity Operations</h2>
+        <div class="form-grid">
+          <button 
+            class="btn btn-primary" 
+            (click)="loadRecentActivity()" 
+            [disabled]="isLoading">
+            @if (isLoading) {
+              <span>Loading...</span>
+            } @else {
+              <span>Load Recent Activity</span>
+            }
+          </button>
+          <button 
+            class="btn btn-secondary" 
+            (click)="showAllLogs()" 
+            [disabled]="isLoading || showingAll">
+            @if (isLoading) {
+              <span>Loading...</span>
+            } @else if (!showingAll) {
+              <span>Show All Logs</span>
+            } @else {
+              <span>Showing All Logs</span>
+            }
+          </button>
+          <button class="btn btn-secondary" (click)="goBack()">Back to Home</button>
+        </div>
+      </div>
+    }
+
+    <!-- Activity List -->
+    @if (hasPermission) {
+      <div class="list-section">
+        <h2>Activity Log</h2>
+        
+        @if (isLoading) {
+          <div class="loading">
+            Loading activity logs...
+          </div>
+        }
+        
+        @if (!isLoading && activities.length > 0) {
+          <div class="activity-list">
+            @for (activity of activities; track activity.id) {
+              <div class="activity-item">
+                <div class="activity-icon" [class]="'icon-' + getActivityColor(activity.action)">
+                  {{ getActivityIcon(activity.action) }}
+                </div>
+                <div class="activity-details">
+                  <div class="activity-header">
+                    <span class="activity-action">{{ activity.action }}</span>
+                    <span class="activity-entity">{{ activity.entityType }}</span>
+                    <span class="activity-timestamp">{{ formatDateTime(activity.timestamp) }}</span>
+                  </div>
+                  <div class="activity-user">
+                    <strong>User:</strong> {{ activity.username }}
+                  </div>
+                  @if (activity.details) {
+                    <div class="activity-details-text">
+                      <strong>Details:</strong> {{ activity.details }}
+                    </div>
+                  }
+                </div>
+              </div>
+            }
+          </div>
+        }
+        
+        @if (!isLoading && activities.length === 0) {
+          <div class="no-data">
+            No activity logs found.
+          </div>
+        }
+      </div>
+    }
+  </div>
+</div>
